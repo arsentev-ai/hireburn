@@ -22,6 +22,8 @@
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import json
 import sys
 import time
@@ -60,6 +62,18 @@ def _write(path: str | None, content: str) -> None:
 
 def cmd_funnel(a):
     rep = metrics.analyse(load(a.file))
+    if a.csv:
+        fields = ("stage", "kind", "count", "compared_with", "conversion", "lost", "share_of_first")
+        # Let csv handle record separators and embedded newlines, even on Windows.
+        output = io.StringIO(newline="")
+        writer = csv.DictWriter(output, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(rep.stages)
+        if hasattr(sys.stdout, "buffer"):
+            sys.stdout.buffer.write(output.getvalue().encode("utf-8"))
+        else:
+            sys.stdout.write(output.getvalue())
+        return
     _emit(a, rep.to_dict(), metrics.render(rep))
 
 
@@ -288,7 +302,11 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("funnel", help="losses per stage, show-up and completion rates")
-    s.add_argument("file"); s.add_argument("--json", action="store_true"); s.set_defaults(fn=cmd_funnel)
+    s.add_argument("file")
+    output = s.add_mutually_exclusive_group()
+    output.add_argument("--json", action="store_true")
+    output.add_argument("--csv", action="store_true", help="write one CSV row per stage to stdout")
+    s.set_defaults(fn=cmd_funnel)
     s = sub.add_parser("labels", help="AI label vs who is working on day N")
     s.add_argument("file"); s.add_argument("--day", type=int, default=30)
     s.add_argument("--snapshot", type=int, help="day number of the snapshot, for the equal-window view")
