@@ -6,6 +6,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- `hireburn funnel FILE --csv` writes one row per stage for spreadsheet import.
+
 ### Changed
 - Disclosure checklist: the EU notice is split in two. `tell_ai_used` now cites Art. 26(11)
   (deployer of an Annex III system informs the people it decides about); the new

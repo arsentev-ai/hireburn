@@ -70,6 +70,7 @@ Or install the command and run each part on the synthetic example company:
 ```bash
 pip install .
 hireburn funnel   examples/example-company/funnel.csv
+hireburn funnel   examples/example-company/funnel.csv --csv > stages.csv
 hireburn labels   examples/example-company/candidates.csv --day 30 --snapshot 60
 hireburn avatar   script examples/example-company/interview.yaml > recording-script.md
 hireburn avatar   page   examples/example-company/interview.yaml --rubric examples/example-company/rubric.yaml -o page.html
@@ -230,6 +231,10 @@ for, not steps the Act names; no emotion inference at work). Whether a
 rule applies to you depends on where the role and the candidate are — ask counsel.
 
 ## Inputs
+
+Use `hireburn funnel FILE --csv` for one row per stage, in input order. The columns
+match `stages` in the JSON report. Ratios are decimal fractions, and a blank cell
+means the value does not apply. Use `--json` instead for the complete report.
 
 All formats are documented at the top of each module and shown in
 [`examples/example-company`](examples/example-company):
